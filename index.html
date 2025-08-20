@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>20 Razones</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      color: #fff;
+      transition: background 0.8s ease;
+      background: #FFB6C1; /* Fondo inicial rosa cálido */
+    }
+    .contenedor {
+      position: relative;
+      max-width: 600px;
+      margin: 80px auto;
+      background: rgba(0,0,0,0.5);
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      z-index: 10;
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    button {
+      background: #fff;
+      color: #ff4b5c;
+      border: none;
+      padding: 12px 25px;
+      font-size: 1.1em;
+      border-radius: 10px;
+      cursor: pointer;
+      margin: 10px;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #ffccd5;
+      color: #fff;
+      transform: scale(1.05);
+    }
+    #razon {
+      font-size: 1.2em;
+      margin: 20px 0;
+      line-height: 1.5;
+      min-height: 150px;
+    }
+    .oculto {
+      display: none;
+    }
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 10px;
+      width: 70%;
+      font-size: 1em;
+    }
+    #mensaje {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .emoji-fondo {
+      position: absolute;
+      font-size: 30px;
+      opacity: 0.4;
+      pointer-events: none;
+      animation: flotar linear infinite;
+    }
+    @keyframes flotar {
+      0% { transform: translateY(100vh) rotate(0deg);}
+      100% { transform: translateY(-10vh) rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+
+  <div id="login" class="contenedor">
+    <h1>🔒 Ingreso Privado</h1>
+    <p>Pista: La contraseña es nuestra fecha de cumpleaños 🎂</p>
+    <input type="password" id="password" placeholder="Contraseña">
+    <br>
+    <button onclick="verificar()">Entrar</button>
+    <p id="mensaje" style="color:yellow;"></p>
+  </div>
+
+  <div id="app" class="contenedor oculto">
+    <h1>✨ Mis 20 Razones ✨</h1>
+    <p id="razon">Presiona el botón para comenzar.</p>
+    <div>
+      <button onclick="anteriorRazon()">⬅️ Atrás</button>
+      <button onclick="siguienteRazon()">Siguiente razón ➡️</button>
+    </div>
+  </div>
+
+  <audio id="sonido"></audio>
+
+  <script>
+    const passwordCorrecta = "0106";
+    let indice = -1;
+    const razonTexto = document.getElementById("razon");
+    const sonido = document.getElementById("sonido");
+
+    const razones = [
+      "1️⃣ Porque miraste más mi físico que mis sentimientos 👀💔 — Yo necesito alguien que me valore por lo que soy, no por cómo me veo.",
+      "2️⃣ Porque sembraste inseguridades en mí 😔 — Tus críticas hicieron que dudara de mí, cuando lo que necesitaba era apoyo.",
+      "3️⃣ Porque conmigo siempre estabas enojado 😒 — Pero con otros eras todo alegría, como si mi compañía no bastara.",
+      "4️⃣ Porque te molestaban hasta mis palabras 🙊 — Yo no puedo vivir callada solo para no incomodarte.",
+      "5️⃣ Porque me llamaste 'la única novia pobre que tendrías' ❌ — El dinero nunca definió mi valor, pero tus palabras sí mostraron el tuyo.",
+      "6️⃣ Porque yo te apoyé en todas tus facetas 🌱 — Y aún así nunca sentí el mismo respaldo de tu parte.",
+      "7️⃣ Porque dijiste que lo único que te importaba conseguir era tu coche y ya lo tienes 🚗 — Y yo jamás estaré detrás de alguien que prioriza un objeto sobre un corazón.",
+      "8️⃣ Porque me echaste la culpa de todo 🌀 — Una relación es de dos, pero tú decidiste que la carga fuera solo mía.",
+      "9️⃣ Porque nunca te gustó cómo me visto 👗 — Yo merezco alguien que admire mi esencia, no que intente moldearla.",
+      "10️⃣ Porque solo me buscabas cuando te sentías mal 🥀 — No soy tu refugio de emergencia, soy una persona con emociones.",
+      "11️⃣ Porque nunca supiste escuchar 🎧 — Hablar contigo era como hablar con una pared.",
+      "12️⃣ Porque no me prestabas atención 📵 — Y yo merezco alguien que me vea y me valore de verdad.",
+      "13️⃣ Porque yo te amé sin condiciones ❤️ — Y tú me llenaste de condiciones absurdas.",
+      "14️⃣ Porque para mí eras perfecto de todas las maneras ✨ — Pero nunca supiste apreciar lo que sentía por ti.",
+      "15️⃣ Porque en la distancia fui fiel a mis sentimientos 🌍💌 — Mientras tú me hacías sentir que mi fidelidad no valía nada.",
+      "16️⃣ Porque no puedo tolerar más humillaciones 🚫 — Mi corazón no merece seguir aguantando lo que me lastima.",
+      "17️⃣ Porque aunque hubo momentos buenos 🌅 — Tú lograste que creyera que nunca fui suficiente para ti.",
+      "18️⃣ Porque antes te veía como todo mi mundo 🌎 — Ahora solo eres uno más del montón.",
+      "19️⃣ Porque tengo amor propio 💖 — Y descubrí que valgo más que todos esos defectos que creías ver en mí.",
+      "20️⃣ Porque espero que encuentres alguien que cumpla tus 'requisitos' 🙃 — Para ti yo podía tener defectos, pero habrá quien vea en ellos virtudes y belleza."
+    ];
+
+    const colores = ["#FFB6C1","#E6A8D7","#A8D5BA","#ADD8E6"]; // rosa, morado, verde, azul cálido
+    const emojisPorRazon = [
+      "💔💔💔","😔😔😔","😒😒😒","🙊🙊🙊","❌❌❌","🌱🌱🌱",
+      "🚗🚗🚗","🌀🌀🌀","👗👗👗","🥀🥀🥀","🎧🎧🎧","📵📵📵",
+      "❤️❤️❤️","✨✨✨","🌍💌🌍","🚫🚫🚫","🌅🌅🌅","🌎🌎🌎",
+      "💖💖💖","🙃🙃🙃"
+    ];
+
+    function verificar() {
+      const pass = document.getElementById("password").value;
+      if(pass === passwordCorrecta){
+        document.getElementById("login").classList.add("oculto");
+        document.getElementById("app").classList.remove("oculto");
+      } else {
+        document.getElementById("mensaje").textContent = "❌ Es incorrecta porque siempre piensas solo en ti 😏";
+      }
+    }
+
+    function mostrarRazon() {
+      // Sonido
+      if(indice < 20){
+        sonido.src = `fondos/sonido${indice+1}.mp3`;
+      } else {
+        sonido.src = `fondos/final.mp3`;
+      }
+      sonido.play();
+
+      // Color de fondo
+      document.body.style.background = colores[indice % colores.length];
+
+      // Limpiar emojis
+      document.querySelectorAll(".emoji-fondo").forEach(e=>e.remove());
+
+      if(indice < 20){
+        for(let i=0;i<20;i++){
+          const e = document.createElement("div");
+          e.classList.add("emoji-fondo");
+          const emojiArray = Array.from(emojisPorRazon[indice]);
+          e.textContent = emojiArray[Math.floor(Math.random() * emojiArray.length)];
+          e.style.left = Math.random()*100+"%";
+          e.style.animationDuration = 5+Math.random()*5+"s";
+          e.style.fontSize = 20+Math.random()*40+"px";
+          document.body.appendChild(e);
+        }
+      }
+
+      // Máquina de escribir
+      let letra = 0;
+      const razon = indice < razones.length ? razones[indice] : "💌 Gracias por lo que me enseñaste y por haber sido mi primer amor. Guardo los buenos recuerdos, pero no me busques más. Te deseo que cumplas todos tus sueños, aunque mi camino ya no es contigo.";
+      razonTexto.textContent = "";
+      const escribir = setInterval(()=>{
+        if(letra < razon.length){
+          razonTexto.textContent += razon.charAt(letra);
+          letra++;
+        } else clearInterval(escribir);
+      },25);
+    }
+
+    function siguienteRazon() {
+      if(indice < 20) indice++;
+      mostrarRazon();
+    }
+
+    function anteriorRazon() {
+      if(indice > 0) indice--;
+      mostrarRazon();
+    }
+  </script>
+
+</body>
+</html>
